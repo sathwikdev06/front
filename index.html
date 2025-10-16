@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Calendar</title>
+  <style>
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+    }
+    .calendar-day {
+      padding: 10px;
+      cursor: pointer;
+      background-color: white;
+      text-align: center;
+      border: 1px solid #ccc;
+    }
+    .calendar-day.selected {
+      background-color: lightblue;
+    }
+  </style>
+</head>
+<body>
+  <div>
+    <h2>Calendar</h2>
+    <div id="calendar" class="calendar-grid"></div>
+    <div id="events" style="margin-top: 20px;"></div>
+  </div>
+  <script>
+    // Sample events array
+    const events = [
+      { date: '2025-10-10', title: 'Meeting', description: 'Team meeting at 10 AM' },
+      { date: '2025-10-12', title: 'Doctor Appointment', description: 'Checkup at 2 PM' },
+      { date: '2025-10-15', title: 'Conference', description: 'Tech conference at 9 AM' },
+    ];
+
+    let selectedDate = null;
+
+    function getDaysInMonth() {
+      const currentDate = new Date();
+      const month = currentDate.getMonth(); // Current month (0-based)
+      const year = currentDate.getFullYear(); // Current year
+      const daysInMonth = new Date(year, month + 1, 0).getDate(); // Total days in current month
+
+      const days = [];
+      for (let day = 1; day <= daysInMonth; day++) {
+        const mm = String(month + 1).padStart(2, '0');
+        const dd = String(day).padStart(2, '0');
+        days.push(`${year}-${mm}-${dd}`);
+      }
+      return days;
+    }
+
+    function renderCalendar() {
+      const calendarDiv = document.getElementById('calendar');
+      calendarDiv.innerHTML = '';
+      getDaysInMonth().forEach(day => {
+        const dayDiv = document.createElement('div');
+        dayDiv.className = 'calendar-day' + (selectedDate === day ? ' selected' : '');
+        dayDiv.textContent = new Date(day).getDate();
+        dayDiv.onclick = () => {
+          selectedDate = day;
+          renderCalendar();
+          renderEvents();
+        };
+        calendarDiv.appendChild(dayDiv);
+      });
+    }
+
+    function renderEvents() {
+      const eventsDiv = document.getElementById('events');
+      if (!selectedDate) {
+        eventsDiv.innerHTML = '';
+        return;
+      }
+      const selectedEvents = events.filter(event => event.date === selectedDate);
+      let html = `<h3>Events for ${selectedDate}</h3>`;
+      if (selectedEvents.length > 0) {
+        selectedEvents.forEach(event => {
+          html += `<div>
+            <h4>${event.title}</h4>
+            <p>${event.description}</p>
+          </div>`;
+        });
+      } else {
+        html += `<p>No events for this date.</p>`;
+      }
+      eventsDiv.innerHTML = html;
+    }
+
+    // Initial render
+    renderCalendar();
+  </script>
+</body>
